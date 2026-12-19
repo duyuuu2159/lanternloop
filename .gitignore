@@ -1,0 +1,7 @@
+node_modules/
+dist/
+lanternloop.html
+coverage/
+*.tgz
+*.log
+.DS_Store

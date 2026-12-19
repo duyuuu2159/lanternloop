@@ -1,0 +1,16 @@
+{
+  "name": "lanternloop",
+  "version": "1.0.0",
+  "description": "A hand-illustrated mountain village logic game with 24 original single-loop puzzles. Play offline in English or Chinese.",
+  "license": "MIT",
+  "main": "src/engine.js",
+  "files": ["src/", "index.html", "tools/", "docs/", "README.zh-CN.md"],
+  "scripts": {
+    "test": "node --test tests/engine.test.cjs tests/puzzles.test.cjs tests/build.test.cjs",
+    "portable": "node tools/inline.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "verify": "node tools/verify.cjs"
+  },
+  "engines": {"node": ">=20"},
+  "keywords": ["offline", "game", "logic-puzzle", "canvas", "svg", "single-loop", "bilingual"]
+}

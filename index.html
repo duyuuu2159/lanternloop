@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07192c">
+  <meta name="description" content="Trace a single lantern trail through 24 hand-built mountain villages. An offline logic game for keyboard, mouse and touch.">
+  <title>LanternLoop</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b2136'/%3E%3Cellipse cx='16' cy='15' rx='10' ry='11' fill='%23ff9c4d'/%3E%3Cpath d='M11 4h10M11 26h10M16 26v5' stroke='%23ffdc95' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/style.css">
+  <script defer src="src/engine.js"></script>
+  <script defer src="src/levels.js"></script>
+  <script defer src="src/landscape.js"></script>
+  <script defer src="src/board.js"></script>
+  <script defer src="src/player.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M2.8 5 9 2.8l6 2.4L21.2 3v16L15 21.2 9 18.8 2.8 21zm6.2-2v15.5M15 5.4V21"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 2.5 2 4.5v15q5-2 10 1.5 5-3.5 10-1.5v-15Q17 2.5 12 6Zm0 0v15"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM17 10l5 5m-5 0 5-5"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M2 8h10a3 3 0 1 0-3-3M3 12h16a3 3 0 1 0-3-3M5 16h8a3 3 0 1 1-3 3"/></symbol>
+    <symbol id="i-still" viewBox="0 0 24 24"><path d="m3 3 18 18M2 8h3m5 0h2a3 3 0 1 0-3-3M3 12h6m5 0h5a3 3 0 1 0-3-3M5 16h8a3 3 0 1 1-3 3"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" stroke-width="2.4"/></symbol>
+    <symbol id="i-draw" viewBox="0 0 24 24"><circle cx="4.5" cy="12" r="2.8"/><path d="M7.5 12h9" stroke-width="2.2"/><circle cx="19.5" cy="12" r="2.8"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12h-3M9 5l-5 5 5 5" transform="translate(0 -1.5)"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 10H10a6 6 0 0 0 0 12h3M15 5l5 5-5 5" transform="translate(0 -1.5)"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4.2 9a8.4 8.4 0 1 1 .8 8"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8Zm1 4h4m-2-4v-5m-2-2 2 2 2-2"/></symbol>
+    <symbol id="i-house" viewBox="0 0 24 24"><path d="M2 11q4 0 8-7h4q4 7 8 7l-3 1H5Zm3 2v7h14v-7m-9 7v-5h4v5M8 4h8"/></symbol>
+    <symbol id="i-lantern" viewBox="0 0 24 24"><path d="M12 1v2M8 3h8m-8 14h8m-4 0v5m-2-1v1m4-1v1"/><ellipse cx="12" cy="10" rx="8" ry="7"/><ellipse cx="12" cy="10" rx="4" ry="7"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 2 1.5 21h21ZM12 9v5m0 3v.4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 17 8 10l5 6 4-4 5 5"/><circle cx="16" cy="9" r="1.3"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M3 16v5h18v-5"/></symbol>
+  </svg>
+  <canvas id="scape" aria-hidden="true"></canvas>
+  <div id="motes" aria-hidden="true"></div>
+  <div id="shell">
+    <header>
+      <div class="wordmark">
+        <svg viewBox="0 0 44 56" aria-hidden="true">
+          <defs><radialGradient id="fire"><stop stop-color="#ffda84"/><stop offset=".75" stop-color="#ff9040"/><stop offset="1" stop-color="#cc4625"/></radialGradient></defs>
+          <path d="M22 1v8m-9 0h18m-9 31v14m-3-6v5m6-5v5m-11-13h16" fill="none" stroke="#f6cc83" stroke-width="2.5"/>
+          <ellipse cx="22" cy="24.5" rx="17" ry="14" fill="url(#fire)" stroke="#ffd28b" stroke-width="1.3"/>
+          <ellipse cx="22" cy="24.5" rx="11" ry="14" fill="none" stroke="#b24d29" stroke-width="1.4"/>
+          <path d="M22 13Q23 23 30 24Q23 25 22 35Q21 25 14 24Q21 23 22 13Z" fill="#fff4c1"/>
+        </svg>
+        <span>LanternLoop</span>
+      </div>
+      <nav aria-label="Options" id="options">
+        <button id="help" class="plain"><svg><use href="#i-book"/></svg><span></span></button>
+        <button id="sound" class="plain"><svg><use href="#i-mute"/></svg></button>
+        <button id="motion" class="plain"><svg><use href="#i-move"/></svg></button>
+        <button id="lang" class="plain">中文</button>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <button id="atlas" aria-haspopup="dialog">
+          <svg><use href="#i-map"/></svg><span id="chapter"></span>
+          <span id="number"></span><svg><use href="#i-down"/></svg>
+        </button>
+        <h1 id="title"></h1>
+        <div id="meter">
+          <svg aria-hidden="true"><use href="#i-house"/></svg>
+          <span id="lit"></span><span id="ticks" aria-hidden="true"></span>
+        </div>
+        <p id="objective"></p>
+      </section>
+      <section id="play">
+        <div class="frame">
+          <svg xmlns="http://www.w3.org/2000/svg" id="board" tabindex="0" role="application" aria-describedby="keyboard"></svg>
+        </div>
+        <span id="keyboard" class="sr"></span>
+        <span id="readout" class="sr" role="status" aria-atomic="true"></span>
+        <div class="bar">
+          <div id="tools">
+            <div class="modes">
+              <button id="draw" aria-pressed="true"><svg><use href="#i-draw"/></svg><span></span></button>
+              <button id="mark" aria-pressed="false"><svg><use href="#i-cross"/></svg><span></span></button>
+            </div>
+            <div class="history">
+              <button id="undo" class="plain"><svg><use href="#i-undo"/></svg></button>
+              <button id="redo" class="plain"><svg><use href="#i-redo"/></svg></button>
+              <button id="reset" class="plain"><svg><use href="#i-reset"/></svg></button>
+            </div>
+            <button id="hint" class="primary"><svg><use href="#i-hint"/></svg><span></span></button>
+          </div>
+          <div id="victory" hidden>
+            <button id="replay" class="plain"><svg><use href="#i-reset"/></svg><span></span></button>
+            <button id="postcard"><svg><use href="#i-card"/></svg><span></span></button>
+            <button id="next" class="primary"><span></span><svg><use href="#i-next"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <section id="advice" role="status" aria-live="polite" aria-atomic="true">
+        <svg aria-hidden="true"><use href="#i-lantern"/></svg>
+        <span id="message"></span>
+        <button id="dismiss" class="plain" hidden><svg><use href="#i-close"/></svg></button>
+      </section>
+    </main>
+  </div>
+  <dialog id="panel" aria-labelledby="heading">
+    <div id="topline">
+      <h2 id="heading"></h2>
+      <button id="close" class="plain" autofocus><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div id="content"></div>
+  </dialog>
+  <noscript>Enable JavaScript to light the village. 请启用 JavaScript 点亮山村。</noscript>
+</body>
+</html>
