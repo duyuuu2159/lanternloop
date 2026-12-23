@@ -223,6 +223,16 @@ h2 { font: 500 clamp(26px, 5vw, 35px)/1.15 var(--serif); }
 #content .group .finished svg { width: 13px; height: 13px; position: absolute; top: 2px; right: 2px; stroke-width: 2.8; }
 #content .group [aria-current] { outline: 2px solid #ffe8ad; outline-offset: 2px; }
 #content .fine { font-size: 14px; margin-top: 19px; color: #b7ced1; }
+#content .progress-link { margin-top: 12px; color: #ffe0a2; text-decoration: underline; }
+#codeLabel { display: block; margin: 15px 0 6px; color: #c3d7da; font-size: 14px; }
+#content .code:focus-visible { outline: 2px solid #ffd891; outline-offset: 3px; }
+#content .code[aria-invalid=true] { border-color: #ff9784; }
+#progressFeedback:empty { display: none; }
+#content #confirmLine[hidden] { display: none; }
+#confirmLine button { min-height: 44px; }
+#content .code { width: 100%; box-sizing: border-box; background: #071a2a; color: #ffe8b8;
+  border: 1px solid #55717a; border-radius: 5px; padding: 10px; font: 14px/1.4 ui-monospace, monospace; }
+#content .line { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 #content .gridSize { color: #aac8ca; font-size: 14px; margin-left: 9px; font-weight: 400; }
 #content canvas { max-width: 100%; height: auto; border-radius: 3px; display: block; }
 .download { margin: 20px auto 0; width: fit-content; }

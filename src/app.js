@@ -329,10 +329,89 @@
     }).join('');
     const line = storage ? t('Progress saves automatically in this browser.', '进度自动保存在此浏览器中。') :
       t('Storage unavailable. Progress lasts until this page closes or reloads.', '存储不可用。关闭或刷新此页会丢失进度。');
-    panel(t('Village map', '村落地图'), `<p>${completed()} / ${levels.length} ${t('cleared', '关已完成')}</p>${list}<p class="fine">${line}</p>`);
+    panel(t('Village map', '村落地图'), `<p>${completed()} / ${levels.length} ${t('cleared', '关已完成')}</p>${list}
+      <button id="progressCode" class="plain progress-link">${t('Share progress code', '分享进度码')}</button>
+      <p class="fine">${line}</p>`);
     for (const button of $('content').querySelectorAll('[data-level]')) {
       button.addEventListener('click', () => { dialog.close(); select(Number(button.dataset.level)); });
     }
+    $('progressCode').onclick = progress;
+  }
+  function progress() {
+    const code = Player.progressStamp(prefs);
+    panel(t('Progress code', '进度码'), `<p>${t('This code contains only your board states. It has no account, device or language data.',
+      '进度码只包含各关棋盘状态，不含账号、设备或语言信息。')}</p>
+      <label id="codeLabel" for="progressField">${t('Copy your code first, or paste a backup to preview it.', '先复制本机进度码备份，或粘贴另一份进度码查看差异。')}</label>
+      <input id="progressField" class="code" maxlength="24000" autocomplete="off" spellcheck="false" aria-describedby="progressFeedback">
+      <div class="line"><button id="copyProgress" class="plain">${t('Copy', '复制')}</button>
+      <button id="loadProgress" class="primary">${t('Preview', '预览差异')}</button></div>
+      <p id="progressFeedback" class="fine" role="status" aria-atomic="true"></p>
+      <div id="confirmLine" class="line" hidden>
+        <button id="cancelProgress" class="plain">${t('Cancel', '取消')}</button>
+        <button id="confirmProgress" class="primary">${t('Replace boards', '确认替换棋盘')}</button>
+      </div>`);
+    const field = $('progressField'), feedback = $('progressFeedback');
+    let pending = null;
+    function clearPreview() {
+      pending = null;
+      $('confirmLine').hidden = true;
+      field.removeAttribute('aria-invalid');
+      feedback.textContent = '';
+    }
+    field.value = code; field.select();
+    field.oninput = clearPreview;
+    field.onkeydown = event => {
+      if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); $('loadProgress').click(); }
+    };
+    $('copyProgress').onclick = async () => {
+      clearPreview();
+      const text = field.value;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (field.value === text && !pending) feedback.textContent = t('Copied.', '已复制。');
+      } catch {
+        if (field.value !== text || pending) return;
+        field.focus(); field.select();
+        feedback.textContent = t('Code selected. Copy it manually.', '已选中进度码，请手动复制。');
+      }
+    };
+    $('loadProgress').onclick = () => {
+      clearPreview();
+      try {
+        const preview = Player.previewProgress(field.value, prefs);
+        const count = preview.changed.length, solved = preview.solved.length;
+        if (!count) {
+          feedback.textContent = t('All boards already match. Nothing will change.', '所有棋盘都与本机一致，无需替换。');
+          return;
+        }
+        const ids = preview.changed.map(i => num(i + 1)).join(t(', ', '、'));
+        feedback.textContent = t(
+          `${solved} solved in this code. Replace ${count} board(s): ${ids}. Only their undo history will be cleared. Badges stay.`,
+          `进度码中已解出 ${solved} 关。将替换 ${count} 关：${ids}。仅清除这些关卡的撤销记录，保留本机通关徽记。`);
+        pending = { text: field.value, preview };
+        $('confirmLine').hidden = false;
+        $('confirmLine').scrollIntoView({ block: 'nearest' });
+      } catch {
+        feedback.textContent = t('That progress code is invalid. No boards changed.', '进度码无效。原有棋盘未改动。');
+        field.setAttribute('aria-invalid', 'true');
+        field.focus();
+      }
+    };
+    $('cancelProgress').onclick = () => {
+      clearPreview(); field.value = code; field.focus(); field.select();
+      feedback.textContent = t('Cancelled. Your code is selected.', '已取消，已选中本机进度码。');
+    };
+    $('confirmProgress').onclick = () => {
+      if (!pending || pending.text !== field.value) { clearPreview(); return; }
+      const { boards, cleared, changed } = pending.preview;
+      prefs.boards = boards;
+      prefs.cleared = cleared;
+      for (const index of changed) delete histories[index];
+      // select() creates the new log and render() persists it. Calling store()
+      // first would replace the imported active board with the old log.
+      dialog.close(); select(prefs.index);
+      board.focus({ preventScroll: true });
+    };
   }
   function help() {
     const demo = (paths, clue, title) => `<div class="rules"><svg aria-hidden="true" viewBox="0 0 60 60">

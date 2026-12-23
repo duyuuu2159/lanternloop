@@ -29,6 +29,48 @@
     };
   }
 
+  // A compact, portable progress code. It contains only validated board
+  // states, never language, device information or review metadata.
+  function progressStamp(prefs) {
+    if (!prefs || !Array.isArray(prefs.boards) || prefs.boards.length !== levels.length) {
+      throw new TypeError('Invalid progress');
+    }
+    const boards = prefs.boards.map((value, i) => {
+      const graph = L.graph(levels[i].spec), board = L.decode(graph, value);
+      if (!board) throw new TypeError('Invalid progress');
+      return L.encode(graph, board);
+    });
+    return 'LL1:' + boards.join('.');
+  }
+
+  function readProgressStamp(raw) {
+    if (typeof raw !== 'string' || raw.length > 24000 || !raw.startsWith('LL1:')) {
+      throw new TypeError('Invalid progress');
+    }
+    const parts = raw.slice(4).split('.');
+    if (parts.length !== levels.length) throw new TypeError('Invalid progress');
+    const boards = parts.map((value, i) => {
+      const graph = L.graph(levels[i].spec), board = L.decode(graph, value);
+      if (!board) throw new TypeError('Invalid progress');
+      return L.encode(graph, board);
+    });
+    return boards;
+  }
+
+  // Compare before changing any board. Completion badges are local
+  // achievements, not part of an LL1 board-only code.
+  function previewProgress(raw, prefs) {
+    const boards = readProgressStamp(typeof raw === 'string' ? raw.trim() : raw);
+    const changed = [], solved = [];
+    levels.forEach((level, i) => {
+      if (boards[i] !== prefs.boards[i]) changed.push(i);
+      const graph = L.graph(level.spec);
+      if (L.inspect(graph, L.decode(graph, boards[i])).solved) solved.push(i);
+    });
+    const cleared = levels.map((_, i) => prefs.cleared[i] || solved.includes(i));
+    return { boards, changed, solved, cleared };
+  }
+
   // Continuous strokes only paint touching edges. Reversing over the
   // same edge never toggles it a second time in the current gesture.
   function stroke(g, original, mode) {
@@ -59,5 +101,5 @@
     }
     return { board, add, get last() { return last; } };
   }
-  return { restore, stroke };
+  return { restore, progressStamp, readProgressStamp, previewProgress, stroke };
 });

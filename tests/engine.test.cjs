@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const L = require('../src/engine.js');
-const { restore, stroke } = require('../src/player.js');
+const { restore, progressStamp, readProgressStamp, previewProgress, stroke } = require('../src/player.js');
 const { levels } = require('../src/levels.js');
 const { EMPTY, PATH, CROSS } = L;
 const small = L.graph('../..'), meadow = L.graph('.../.../...');
@@ -172,6 +172,46 @@ test('a solved board never receives another hint', () => {
   const route = L.outline(small, '##/##');
   assert.equal(L.hint(small, route, route), null);
   assert.throws(() => L.hint(small, blank(small), blank(small)), TypeError);
+});
+
+test('progress codes round-trip every board without leaking preferences', () => {
+  const prefs = restore(null, 1, true);
+  const graph = L.graph(levels[0].spec);
+  prefs.boards[0] = L.encode(graph, L.outline(graph, levels[0].shape));
+  const code = progressStamp(prefs);
+  assert.match(code, /^LL1:/);
+  assert.deepEqual(readProgressStamp(code), prefs.boards);
+  assert.throws(() => readProgressStamp(code + 'x'), /Invalid progress/);
+  assert.throws(() => readProgressStamp('LL1:0'), /Invalid progress/);
+});
+
+test('progress preview lists changed boards and solved counts without editing local state', () => {
+  const prefs = restore(null, 1, false), backup = restore(null, 0, true);
+  prefs.cleared[3] = true;
+  for (const i of [0, 23]) {
+    const g = L.graph(levels[i].spec);
+    backup.boards[i] = L.encode(g, L.outline(g, levels[i].shape));
+  }
+  const original = JSON.stringify(prefs);
+  const preview = previewProgress('  ' + progressStamp(backup) + '\n', prefs);
+  assert.deepEqual(preview.changed, [0, 23]);
+  assert.deepEqual(preview.solved, [0, 23]);
+  assert.ok(preview.cleared[0] && preview.cleared[3] && preview.cleared[23]);
+  assert.deepEqual(preview.boards, backup.boards);
+  assert.equal(JSON.stringify(prefs), original);
+});
+test('the same code is a no-op; identical boards require no history reset', () => {
+  const prefs = restore(null, 1, false);
+  const preview = previewProgress(progressStamp(prefs), prefs);
+  assert.deepEqual(preview.changed, []);
+  assert.notEqual(preview.boards, prefs.boards);
+});
+test('a malformed last board invalidates the entire preview', () => {
+  const prefs = restore(null, 1, true), code = progressStamp(prefs);
+  for (const value of [code.slice(0, -1) + '!', null, 'LL1:', 'LL1:' + '0'.repeat(24000)]) {
+    assert.throws(() => previewProgress(value, prefs), TypeError);
+    assert.equal(progressStamp(prefs), code);
+  }
 });
 
 test('a corner 3 forces a path while a corner 1 forces an exclusion', () => {

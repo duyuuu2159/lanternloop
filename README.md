@@ -38,6 +38,8 @@ The header switches English / 简体中文, optional synthesized chimes and redu
 
 The game stores progress and options under `lanternloop.v1` in localStorage. No analytics, identifiers or server. Clearing browser data resets it. File URL storage varies by browser, file path and privacy settings. If writing is unavailable the map says so, and the game stays playable in memory. The undo stack holds the last 200 moves **per village** during this page session; reopening the page restores boards, not the undo stack. Restarting a village never erases its completion badge.
 
+In **Village map → Share progress code**, copy your local `LL1:` code before pasting a backup. The code only contains 24 validated board states. **Preview** lists the changed villages and solved count before you confirm **Replace boards**. Only changed boards lose their undo history. Local completion badges, language and sound settings stay. No data leaves the browser.
+
 ## Portable build
 
 Node.js 20 or newer, with no package installation:
