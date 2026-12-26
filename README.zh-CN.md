@@ -1,3 +1,5 @@
+> **维护地址已变更。** [查看新版源码和文档](https://github.com/duyuuu2159/duyu-offline/blob/main/apps/lanternloop/README.zh-CN.md) · 本仓库保留原有版本与提交记录。
+
 # LanternLoop · 山村灯路
 
 [English](README.md) · [验解原理](docs/puzzles.md) · [通关明信片样例](docs/lanternloop-01-zh.png)

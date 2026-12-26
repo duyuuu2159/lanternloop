@@ -1,3 +1,5 @@
+> **Development has moved.** [Open the maintained project](https://github.com/duyuuu2159/duyu-offline/tree/main/apps/lanternloop). This repository preserves the original versions and history.
+
 # LanternLoop
 
 [简体中文](README.zh-CN.md) · [How the solver works](docs/puzzles.md) · [Example postcard](docs/lanternloop-01-zh.png)
